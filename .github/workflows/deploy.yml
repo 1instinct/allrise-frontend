@@ -1,0 +1,57 @@
+name: Deploy (Heroku)
+
+# Merging to main: test, then push main to the Heroku app (buildpack deploy, same as `git push`).
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+
+permissions:
+  contents: read
+
+# Never run two deploys at once; queue instead of cancelling a half-finished one.
+concurrency:
+  group: deploy-heroku-frontend
+  cancel-in-progress: false
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  production:
+    name: Deploy to Heroku (production)
+    needs: test
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - name: Require Heroku settings
+        env:
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+          HEROKU_APP: ${{ vars.HEROKU_APP_PRODUCTION }}
+        run: |
+          missing=""
+          [ -z "$HEROKU_API_KEY" ] && missing="$missing secret HEROKU_API_KEY"
+          [ -z "$HEROKU_APP" ] && missing="$missing variable HEROKU_APP_PRODUCTION"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing:$missing. See docs/ci-cd.md."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Heroku rejects pushes from a shallow clone
+
+      - name: Push to Heroku
+        env:
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+          HEROKU_APP: ${{ vars.HEROKU_APP_PRODUCTION }}
+        run: |
+          umask 077
+          printf 'machine git.heroku.com\n  login heroku\n  password %s\n' "$HEROKU_API_KEY" > "$HOME/.netrc"
+          # No --force: if Heroku has commits that are not on main, this fails loudly.
+          git push "https://git.heroku.com/${HEROKU_APP}.git" "${GITHUB_SHA}:refs/heads/main"
