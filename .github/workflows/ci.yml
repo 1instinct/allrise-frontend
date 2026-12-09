@@ -1,0 +1,49 @@
+name: CI
+
+# Runs on pull requests and is also called by deploy.yml before any deploy.
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# Cancel superseded PR runs. When called from deploy.yml the group is unique per run.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Typecheck, lint, format, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile --ignore-scripts --non-interactive
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npx eslint .
+
+      - name: Prettier check
+        run: npx prettier --check "./**/*.{js,jsx,ts,tsx,css,md,json}" --config ./.prettierrc
+
+      # There is no unit test suite in this repo; the production build is the smoke test.
+      - name: Production build
+        env:
+          CI: "1"
+          NEXT_TELEMETRY_DISABLED: "1"
+          # Placeholders only. The real values live in the Heroku app's config vars.
+          NEXT_PUBLIC_SPREE_API_URL: https://example.invalid
+          NEXT_PUBLIC_SITE_URL: https://example.invalid
+        run: yarn build
