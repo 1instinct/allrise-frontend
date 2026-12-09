@@ -19,7 +19,8 @@
     "lint-check": "tsc --noEmit && eslint .",
     "pre-commit": "yarn format && yarn prettier && yarn lint-check",
     "postinstall": "husky install",
-    "generate-models": "kontent-generate --projectId=a6ea1f57-de4c-0045-8bc3-5fe838b10480 --apiKey=ew0KICAiYWxnIjogIkhTMjU2IiwNCiAgInR5cCI6ICJKV1QiDQp9.ew0KICAianRpIjogImM0ZWQ0MmNiMDc4MTQzNzNiMzJhOTdiYmVkNjQyZWNlIiwNCiAgImlhdCI6ICIxNjY1NzU3MjY4IiwNCiAgImV4cCI6ICIyMDExMzU3MjY4IiwNCiAgInZlciI6ICIyLjEuMCIsDQogICJ1aWQiOiAiNjM0OTZlNjNjNDQxNDgwZDM5YmIwZjJkIiwNCiAgInByb2plY3RfaWQiOiAiYTZlYTFmNTdkZTRjMDA0NThiYzM1ZmU4MzhiMTA0ODAiLA0KICAiYXVkIjogIm1hbmFnZS5rZW50aWNvY2xvdWQuY29tIg0KfQ.Qw9TB2Wqudz4XOp3ys5BBcZjzNNVYl4cp3dO9i60oEA --addTimestamp=true --elementResolver=camelCase"
+    "generate-models": "kontent-generate --projectId=a6ea1f57-de4c-0045-8bc3-5fe838b10480 --apiKey=ew0KICAiYWxnIjogIkhTMjU2IiwNCiAgInR5cCI6ICJKV1QiDQp9.ew0KICAianRpIjogImM0ZWQ0MmNiMDc4MTQzNzNiMzJhOTdiYmVkNjQyZWNlIiwNCiAgImlhdCI6ICIxNjY1NzU3MjY4IiwNCiAgImV4cCI6ICIyMDExMzU3MjY4IiwNCiAgInZlciI6ICIyLjEuMCIsDQogICJ1aWQiOiAiNjM0OTZlNjNjNDQxNDgwZDM5YmIwZjJkIiwNCiAgInByb2plY3RfaWQiOiAiYTZlYTFmNTdkZTRjMDA0NThiYzM1ZmU4MzhiMTA0ODAiLA0KICAiYXVkIjogIm1hbmFnZS5rZW50aWNvY2xvdWQuY29tIg0KfQ.Qw9TB2Wqudz4XOp3ys5BBcZjzNNVYl4cp3dO9i60oEA --addTimestamp=true --elementResolver=camelCase",
+    "test": "jest"
   },
   "husky": {
     "hooks": {
@@ -119,6 +120,9 @@
   "devDependencies": {
     "@babel/plugin-syntax-export-default-from": "^7.14.5",
     "@emotion/babel-plugin": "^11.3.0",
+    "@testing-library/jest-dom": "5.17.0",
+    "@testing-library/react": "13.4.0",
+    "@testing-library/user-event": "14.5.2",
     "@types/cors": "^2.8.12",
     "@types/hls.js": "^1.0.0",
     "@types/jest": "29.2.4",
@@ -139,6 +143,7 @@
     "@types/react-sticky-el": "^1.0.2",
     "@types/react-text-mask": "^5.4.14",
     "@types/react-typist": "^2.0.3",
+    "@types/testing-library__jest-dom": "5.14.9",
     "@types/text-mask-addons": "3.8.4",
     "@types/three": "^0.167.1",
     "@types/ua-parser-js": "^0.7.36",
@@ -156,6 +161,8 @@
     "eslint-plugin-react-hooks": "^4.2.0",
     "eslint-plugin-simple-import-sort": "^7.0.0",
     "husky": "^6.0.0",
+    "jest": "29.7.0",
+    "jest-environment-jsdom": "29.7.0",
     "lint-staged": "^11.0.0",
     "prettier": "^2.3.0",
     "typescript": "4.9.4"
