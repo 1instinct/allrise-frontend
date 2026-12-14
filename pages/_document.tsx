@@ -176,10 +176,14 @@ class MyDocument extends Document {
             href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap"
           />
           <script type="application/ld+json">{OpenGraphObject}</script>
-          <script
-            src="https://js.stripe.com/v3/"
-            type="text/javascript"
-          ></script>
+          {/* Checkout loads Stripe.js itself (loadStripe from @stripe/stripe-js/pure); this early
+              copy is skipped on review link pages so Stripe never sees their token. */}
+          {!privatePage && (
+            <script
+              src="https://js.stripe.com/v3/"
+              type="text/javascript"
+            ></script>
+          )}
           {/* Third-party IP lookup: not needed on review link pages. */}
           {!privatePage && (
             <script
