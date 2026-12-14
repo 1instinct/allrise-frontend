@@ -72,6 +72,11 @@ class MyDocument extends Document {
   }
 
   render() {
+    const { page } = this.props.__NEXT_DATA__;
+    // Review link pages carry a secret token in the URL: GA gets a redacted
+    // URL; the Facebook pixel, the CRM tracker and AdSense don't load at all
+    // (config/tracking.ts); and the page is never indexed.
+    const privatePage = tracking.isPrivatePage(page);
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://instinct.is";
     const appStoreId = process.env.NEXT_PUBLIC_APP_STORE_ID || "1662328976";
     const siteTitle =
@@ -122,7 +127,7 @@ class MyDocument extends Document {
           <meta charSet="utf-8" />
           <meta name="description" content={siteDesc} />
           <meta name="keywords" content="" />
-          <meta name="robots" content="noodp" />
+          <meta name="robots" content={privatePage ? "noindex" : "noodp"} />
           <meta property="og:locale" content="en_US" />
           <meta property="og:type" content="website" />
           <meta property="og:title" content={siteTitle} />
@@ -175,11 +180,14 @@ class MyDocument extends Document {
             src="https://js.stripe.com/v3/"
             type="text/javascript"
           ></script>
-          <script
-            async
-            type="text/javascript"
-            src="http://l2.io/ip.js?var=myip"
-          />
+          {/* Third-party IP lookup: not needed on review link pages. */}
+          {!privatePage && (
+            <script
+              async
+              type="text/javascript"
+              src="http://l2.io/ip.js?var=myip"
+            />
+          )}
           <script
             async
             src={
@@ -193,16 +201,18 @@ class MyDocument extends Document {
                 window.dataLayer = window.dataLayer || [];
                 function gtag(){dataLayer.push(arguments);}
                 gtag('js', new Date());
+                var gaPath = window.location.pathname.replace(/^\\/review\\/[^/]+/, '/review/[token]');
                 gtag('config', "${tracking.GA_TRACKING_CODE}", {
                   'send_page_view': true,
-                  'page_path': window.location.pathname,
+                  'page_path': gaPath,
+                  'page_location': window.location.origin + gaPath,
                   'debug_mode': ${tracking.GA_DEBUG_MODE},
                 });
               `
             }}
           />
-          {/* Google AdSense */}
-          {process.env.NEXT_PUBLIC_ADSENSE_PUB_ID && (
+          {/* Google AdSense: never on private (review link) pages */}
+          {process.env.NEXT_PUBLIC_ADSENSE_PUB_ID && !privatePage && (
             <script
               async
               src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NEXT_PUBLIC_ADSENSE_PUB_ID}`}
@@ -212,19 +222,26 @@ class MyDocument extends Document {
           <script
             src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_PLACES_API_KEY}&libraries=places`}
           />
-          <script dangerouslySetInnerHTML={{ __html: FacebookPixelObject }} />
-          <script
-            src="https://crm-api.instinct.is/js/external-tracking.js"
-            data-tracking-id={process.env.NEXT_PUBLIC_GHL_TRACKING_ID}
-          />
-          <noscript>
-            <img
-              height="1"
-              width="1"
-              style={{ display: "none" }}
-              src={`https://www.facebook.com/tr?id=${tracking.FB_PIXEL_ID}&ev=PageView&noscript=1`}
-            />
-          </noscript>
+          {!privatePage && (
+            <>
+              <script
+                dangerouslySetInnerHTML={{ __html: FacebookPixelObject }}
+              />
+              <script
+                src="https://crm-api.instinct.is/js/external-tracking.js"
+                data-tracking-id={process.env.NEXT_PUBLIC_GHL_TRACKING_ID}
+              />
+              <noscript>
+                <img
+                  height="1"
+                  width="1"
+                  alt=""
+                  style={{ display: "none" }}
+                  src={`https://www.facebook.com/tr?id=${tracking.FB_PIXEL_ID}&ev=PageView&noscript=1`}
+                />
+              </noscript>
+            </>
+          )}
         </Head>
         <body>
           <style

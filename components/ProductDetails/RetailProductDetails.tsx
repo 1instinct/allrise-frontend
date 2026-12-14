@@ -15,11 +15,17 @@ import {
 import { useToggleFavorite, useCheckFavorite } from "../../hooks/useFavorites";
 import { useAuth } from "../../config/auth";
 import { Layout, LoadingWrapper, Loading } from "../components";
-import { useProduct, fetchProduct } from "../../hooks/useProduct";
+import {
+  useProduct,
+  fetchProduct,
+  productQueryId
+} from "../../hooks/useProduct";
 import { useMutation, useQueryClient } from "react-query";
 import { addItemToCart } from "../../hooks/useCart";
 import { QueryKeys } from "../../hooks/queryKeys";
 import * as tracking from "../../config/tracking";
+import { ProductJsonLd, RatingSummary, ReviewsSection } from "../Reviews";
+import { productArrowDirection } from "../../lib/arrowKeyNav";
 import Featured from "../Home/Featured";
 import { ProductList } from "../ProductList";
 import { FourOhFour } from "../404/FourOhFour";
@@ -88,24 +94,28 @@ const productColors: ColorOptionType[] = [
 
 interface RetailProductDetailsProps {
   wholesale?: boolean;
+  /** Set by pages/[productSlug].tsx getServerSideProps (matches the SSR cache keys). */
+  productSlug?: string;
   [key: string]: any;
 }
 
 export const RetailProductDetails = ({
   wholesale,
+  productSlug: ssrProductSlug,
   ...props
 }: RetailProductDetailsProps) => {
   const router = useRouter();
   const isMobile = useMediaQuery({ maxWidth: 767 });
   const { user } = useAuth();
-  const { asPath: productSlug } = router;
+  // `/slug#reviews` and `/slug?x=1` share the `/slug` cache entry.
+  const productSlug = ssrProductSlug || productQueryId(router.asPath);
   const {
     data: thisProduct,
     isLoading,
     isSuccess,
     isError,
     error: productError
-  } = useProduct(`${productSlug.toLowerCase().replace("/", "")}`);
+  } = useProduct(productSlug);
 
   const defaultVariantData =
     thisProduct?.data?.relationships?.default_variant?.data;
@@ -252,47 +262,22 @@ export const RetailProductDetails = ({
   // };
 
   const handleKeyPress = (event: KeyboardEvent) => {
-    const thisProductId = thisProduct?.data?.id;
-    // console.log(thisProductId);
-    const productId: number = parseInt(`${thisProductId}`);
-    const { key } = event;
-
-    switch (key) {
-      case "ArrowLeft":
-        const prevProductId = productId - 1;
-
-        if (randomNextProductId) {
-          fetchProduct(`${prevProductId}`)
-            .then((nextProduct) => {
-              router.push(`/${nextProduct?.data?.attributes?.slug}`);
-            })
-            .catch(() => {
-              /* product not found */
-              fetchProduct(randomNextProductId).then((nextProduct) => {
-                router.push(`/${nextProduct?.data?.attributes?.slug}`);
-              });
-            });
-        }
-        break;
-      case "ArrowRight":
-        const nextProductId = productId + 1;
-
-        if (randomNextProductId) {
-          fetchProduct(`${nextProductId}`)
-            .then((nextProduct) => {
-              router.push(`/${nextProduct?.data?.attributes?.slug}`);
-            })
-            .catch(() => {
-              /* product not found */
-              fetchProduct(randomNextProductId).then((nextProduct) => {
-                router.push(`/${nextProduct?.data?.attributes?.slug}`);
-              });
-            });
-        }
-        break;
-      default:
-        break;
-    }
+    // Left / Right step through products, but not while focus is in a field,
+    // a radio group (review stars), tabs, a carousel, or a dialog (the review
+    // composer, photo lightbox or report dialog) is open.
+    const direction = productArrowDirection(event, document);
+    if (!direction || !randomNextProductId) return;
+    const productId: number = parseInt(`${thisProduct?.data?.id}`);
+    fetchProduct(`${productId + direction}`)
+      .then((nextProduct) => {
+        router.push(`/${nextProduct?.data?.attributes?.slug}`);
+      })
+      .catch(() => {
+        /* product not found */
+        fetchProduct(randomNextProductId).then((nextProduct) => {
+          router.push(`/${nextProduct?.data?.attributes?.slug}`);
+        });
+      });
   };
 
   useEffect(() => {
@@ -506,6 +491,7 @@ export const RetailProductDetails = ({
             {process.env.NEXT_PUBLIC_SITE_TITLE}
           </title>
         </Head>
+        <ProductJsonLd product={thisProduct as any} productId={productSlug} />
         <ProductContainer className="product-container">
           <ProductImageCarousel>
             {productImgs && productImgs.length > 0 ? (
@@ -538,6 +524,11 @@ export const RetailProductDetails = ({
           <ProductInfoBox>
             <ProductDescription>
               <h2>{thisProduct?.data?.attributes?.name}</h2>
+              <RatingSummary
+                attributes={thisProduct?.data?.attributes}
+                productId={productSlug}
+                productName={thisProduct?.data?.attributes?.name}
+              />
               <FavoriteButton
                 onClick={handleToggleFavorite}
                 isFavorited={favoriteCheck?.is_favorited}
@@ -584,6 +575,10 @@ export const RetailProductDetails = ({
               </div>
             </ProductDescription>
           </ProductInfoBox>
+          <ReviewsSection
+            productId={productSlug}
+            productName={thisProduct?.data?.attributes?.name}
+          />
           {renderSimilarProducts()}
           {recommendedProducts()}
         </ProductContainer>

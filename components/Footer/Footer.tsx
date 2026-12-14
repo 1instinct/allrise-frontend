@@ -9,6 +9,7 @@ import {
   useMenuItems
 } from "../../hooks";
 import { SocialLinks } from "..";
+import { StoreRatingBadge } from "../Reviews/StoreReviews/StoreRatingBadge";
 import Image from "next/image";
 import { Logo } from "@components/shared/Logo";
 import hardcodedColumns from "./footer.json";
@@ -135,6 +136,8 @@ export const Footer: React.FC<FootProps> = ({ classes, footerData }) => {
           </Column>
         ))}
       </Grid>
+      {/* Store rating (renders nothing while reviews are off or at 0 ratings) */}
+      <StoreRatingBadge />
       <SocialLinks isDark />
     </Container>
   );

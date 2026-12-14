@@ -7,6 +7,13 @@ import { AddItem } from "@spree/storefront-api-v2-sdk/types/interfaces/endpoints
 import { addItemToCart } from "@hooks/useCart";
 import { useToggleFavorite, useCheckFavorite } from "@hooks/useFavorites";
 import { useAuth } from "@config/auth";
+import { useWholesaleMode } from "@hooks/useWholesaleMode";
+import {
+  formatAverage,
+  getProductRating,
+  pluralize,
+  REVIEWS_ENABLED
+} from "@lib/reviews";
 
 import {
   ProductCardWrapper,
@@ -22,7 +29,9 @@ import {
   AddToCartButton,
   ThreeDot,
   Dot,
-  FavoriteButton
+  FavoriteButton,
+  ProductRating,
+  ProductRatingStar
   // Dot1,
   // Dot2,
   // Dot3
@@ -39,6 +48,10 @@ export const ProductCard = ({ imgSrc, item, opts }: any) => {
 
   const { data: favoriteCheck } = useCheckFavorite(variantId, !!user);
   const toggleFavorite = useToggleFavorite();
+  const wholesale = useWholesaleMode();
+  const rating = REVIEWS_ENABLED
+    ? getProductRating(item.attributes, wholesale)
+    : null;
 
   const addToCart = useMutation(addItemToCart, {
     onSuccess: () => {
@@ -104,6 +117,19 @@ export const ProductCard = ({ imgSrc, item, opts }: any) => {
           <ProductFooterRight>
             {/* <ProductRate name="simple-controlled" value={item.attributes.rate} /> */}
             <Price>${item.attributes.price}</Price>
+            {rating && (
+              <ProductRating
+                role="img"
+                aria-label={`Rated ${formatAverage(
+                  rating.average
+                )} out of 5 from ${pluralize(rating.count, "review")}`}
+              >
+                <ProductRatingStar aria-hidden="true">★</ProductRatingStar>
+                <span aria-hidden="true">
+                  {formatAverage(rating.average)} ({rating.count})
+                </span>
+              </ProductRating>
+            )}
             <AddToCartButton
               onClick={() =>
                 handleAddToCart({
