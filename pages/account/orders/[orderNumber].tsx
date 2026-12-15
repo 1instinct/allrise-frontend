@@ -3,6 +3,7 @@ import { useRouter } from "next/router";
 import styled from "@emotion/styled";
 import { Layout, Loading } from "../../../components";
 import { useOrder } from "../../../hooks";
+import { OrderItemReview } from "../../../components/Reviews/OrderItemReview";
 
 const Container = styled.div`
   max-width: 1000px;
@@ -330,6 +331,10 @@ export const OrderDetail = () => {
                       {variant && (
                         <ItemDetails>SKU: {variant.attributes.sku}</ItemDetails>
                       )}
+                      <OrderItemReview
+                        lineItemId={item.id}
+                        slug={item.attributes.slug}
+                      />
                     </ItemInfo>
                     <ItemPrice>{item.attributes.display_total}</ItemPrice>
                   </LineItem>

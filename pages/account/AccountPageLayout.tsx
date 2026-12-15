@@ -1,9 +1,11 @@
 import React, { Fragment } from "react";
+import Link from "next/link";
 import styled from "@emotion/styled";
 import { InputBase, ButtonBase } from "@material-ui/core";
 import { pxPC } from "../../utilities/device-sizes";
 import { Layout } from "../../components";
 import data from "./otherhistory.json";
+import { REVIEWS_ENABLED } from "../../lib/reviews";
 const Content = styled.div`
   min-height: calc(100vh - 543px);
   position: relative;
@@ -104,6 +106,11 @@ const AccountPageLayout = (props: any) => {
             <MenuItem>My Style</MenuItem>
             <MenuItem>Payment Methods</MenuItem>
             <MenuItem>Account Details</MenuItem>
+            {REVIEWS_ENABLED && (
+              <Link href="/account/reviews" passHref legacyBehavior>
+                <MenuItem>Reviews</MenuItem>
+              </Link>
+            )}
           </Sider>
           {children}
         </Container>

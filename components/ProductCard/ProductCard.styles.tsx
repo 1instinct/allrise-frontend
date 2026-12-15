@@ -142,3 +142,20 @@ export const FavoriteButton = styled.button<FavoriteButtonProps>`
 // export const Dot3 = styled(Dot)`
 //   background: #979d93;
 // `;
+
+export const ProductRating = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  white-space: nowrap;
+  font-family: ${(p) => p.theme.typography.titleSM.fontFamily};
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: ${(p) => (p.theme.isDarkMode ? "#b3b3b3" : "#5c5c5c")};
+`;
+
+export const ProductRatingStar = styled.span`
+  color: ${(p) => (p.theme.isDarkMode ? "#F4B73F" : "#d65e13")};
+  line-height: 1;
+`;

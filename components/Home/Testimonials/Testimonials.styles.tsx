@@ -85,3 +85,34 @@ export const CustomerName = styled.p`
       : p.theme.colors.black.primary};
   margin-top: 0.5rem;
 `;
+
+/** Local initials instead of a generated avatar (store reviews). */
+export const Initials = styled.span`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  margin-bottom: 1rem;
+  border-radius: 50%;
+  background: ${(p) => p.theme.colors.brand.secondary};
+  color: #000;
+  font-family: ${(p) => p.theme.typography.titleSM.fontFamily};
+  font-size: 20px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+`;
+
+export const Footnote = styled.p`
+  margin-top: 32px;
+  font-size: 14px;
+  color: ${(p) => (p.theme.isDarkMode ? "#b3b3b3" : "#5c5c5c")};
+  a {
+    color: ${(p) =>
+      p.theme.isDarkMode
+        ? p.theme.colors.white.primary
+        : p.theme.colors.black.primary};
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+`;
