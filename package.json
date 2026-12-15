@@ -14,7 +14,7 @@
     "build:staging": "cross-env DEPLOY_ENV=staging next build",
     "build:prod": "cross-env DEPLOY_ENV=prod npx next build",
     "lint": "eslint --fix .",
-    "test:unit": "node --require sucrase/register --test scripts/tests/*.test.ts",
+    "test:unit": "node --require sucrase/register --test scripts/tests/*.test.ts lib/__tests__/*.test.ts",
     "test:e2e": "node e2e/reviews.e2e.js",
     "format": "prettier --write \"./**/*.{js,jsx,ts,tsx,css,md,json}\" --config ./.prettierrc",
     "prettier": "prettier --check \"./**/*.{js,jsx,ts,tsx,css,md,json}\" --config ./.prettierrc",

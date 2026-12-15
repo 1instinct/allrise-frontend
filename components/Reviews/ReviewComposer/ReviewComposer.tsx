@@ -1,10 +1,16 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import CircularProgress from "@mui/material/CircularProgress";
-import { reviewErrorMessage, reviewFieldErrors } from "../../../lib/reviews";
+import {
+  currentAnswers,
+  reviewDraftOwner,
+  reviewErrorMessage,
+  reviewFieldErrors
+} from "../../../lib/reviews";
 import {
   useCreateReview,
   useReviewables,
   useReviewForm,
+  useReviewUserId,
   useUpdateReview
 } from "../../../hooks/useReviews";
 import type {
@@ -155,6 +161,12 @@ export const ReviewComposer = ({
   });
   const form = suppliedForm || formQuery.data;
   const reviewables = useReviewables({ enabled: !queue });
+  const userId = useReviewUserId();
+  // Drafts belong to the email link (token) or the signed-in account.
+  const draftOwner = useMemo(
+    () => reviewDraftOwner({ userId, reviewToken }),
+    [userId, reviewToken]
+  );
 
   const [initializedFor, setInitializedFor] = useState<string | null>(null);
   const [editing, setEditing] = useState<OwnReview | null>(null);
@@ -185,11 +197,15 @@ export const ReviewComposer = ({
   useEffect(() => {
     if (!form || initializedFor === targetKey) return;
     const existing = form.existing_review;
-    const draft = loadDraft(target.productId, existing?.id ?? null);
+    const draft = loadDraft(draftOwner, target.productId, existing?.id ?? null);
     setEditing(existing);
     setValues({
       rating: existing?.rating || initialRating || 0,
-      attributeRatings: { ...(existing?.attribute_ratings || {}) },
+      // Answers to questions the form no longer asks would fail the save.
+      attributeRatings: currentAnswers(
+        existing?.attribute_ratings,
+        form.questions || []
+      ),
       title: draft?.title ?? existing?.title ?? "",
       body: draft?.body ?? existing?.body ?? "",
       displayName:
@@ -206,7 +222,14 @@ export const ReviewComposer = ({
     setStep(0);
     dirtyRef.current = false;
     setInitializedFor(targetKey);
-  }, [form, initializedFor, targetKey, target.productId, initialRating]);
+  }, [
+    form,
+    initializedFor,
+    targetKey,
+    target.productId,
+    initialRating,
+    draftOwner
+  ]);
 
   // Release preview URLs when the composer goes away.
   const photosRef = useRef(newPhotos);
@@ -217,7 +240,7 @@ export const ReviewComposer = ({
   useEffect(() => {
     if (!ready || step === 3 || !dirtyRef.current) return;
     const timer = window.setTimeout(() => {
-      saveDraft(target.productId, editing?.id ?? null, {
+      saveDraft(draftOwner, target.productId, editing?.id ?? null, {
         title: values.title,
         body: values.body,
         displayName: values.displayName
@@ -227,6 +250,7 @@ export const ReviewComposer = ({
   }, [
     ready,
     step,
+    draftOwner,
     target.productId,
     editing,
     values.title,
@@ -321,7 +345,7 @@ export const ReviewComposer = ({
             line_item_id: target.lineItemId ?? form?.line_item_id ?? undefined,
             ...shared
           });
-      clearDraft(target.productId);
+      clearDraft(draftOwner, target.productId);
       dirtyRef.current = false;
       newPhotos.forEach(releasePhoto);
       setNewPhotos([]);
@@ -553,10 +577,11 @@ export const ReviewComposer = ({
       case 2:
         return (
           <>
+            {/* Leaving the step unmounts PhotoUploader mid-resize. */}
             <PillButton
               $variant="outline"
               $grow
-              disabled={submitting}
+              disabled={submitting || photosBusy}
               onClick={() => goTo(1)}
             >
               Back

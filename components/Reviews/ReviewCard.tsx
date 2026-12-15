@@ -6,6 +6,7 @@ import {
   describeBipolar,
   formatReviewDate,
   pluralize,
+  reviewAnchorId,
   STORE_NAME
 } from "../../lib/reviews";
 import type {
@@ -65,6 +66,9 @@ const Card = styled.article`
   padding: 24px 0;
   border-top: 1px solid ${border};
   font-family: ${bodyFont};
+  /* A #review-<id> link scrolls here below the sticky header. */
+  scroll-margin-top: 96px;
+  ${(p) => focusRing(p)}
   ${mq.sm} {
     grid-template-columns: minmax(0, 180px) minmax(0, 1fr);
     gap: 24px;
@@ -231,7 +235,7 @@ export const ReviewCard = ({
   const hasBody = !!review.body && review.body.trim().length > 0;
 
   return (
-    <Card id={`review-${review.id}`}>
+    <Card id={reviewAnchorId(review.id)} tabIndex={-1}>
       <Author>
         <span className="name">{review.display_name}</span>
         {review.verified_purchase && (
