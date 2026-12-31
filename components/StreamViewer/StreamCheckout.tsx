@@ -14,7 +14,7 @@ import {
   getShippingMethods,
   getPaymentMethods
 } from "@hooks/useCheckout";
-import { loadStripe } from "@stripe/stripe-js";
+import { getStripe } from "@lib/stripe";
 import {
   Elements,
   CardElement,
@@ -67,10 +67,6 @@ import {
   AddressLine,
   NewAddressButton
 } from "./StreamCheckout.styles";
-
-const stripePromise = loadStripe(
-  process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!
-);
 
 // Validation Schema
 const addressSchema = Yup.object({
@@ -581,7 +577,7 @@ const CheckoutWizard: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
       {/* Step 3: Payment */}
       {currentStep === 3 && (
-        <Elements stripe={stripePromise}>
+        <Elements stripe={getStripe()}>
           <PaymentStep
             onBack={() => setCurrentStep(2)}
             onComplete={(orderNum) => {

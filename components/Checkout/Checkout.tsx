@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
-import { loadStripe } from "@stripe/stripe-js";
+import { getStripe } from "@lib/stripe";
 import {
   Elements,
   CardElement,
@@ -54,10 +54,6 @@ import {
   Checkbox,
   CheckboxLabel
 } from "./Checkout.styles";
-
-const stripePromise = loadStripe(
-  process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!
-);
 
 const CheckoutForm = () => {
   const stripe = useStripe();
@@ -955,7 +951,7 @@ const CheckoutForm = () => {
 
 export const Checkout = () => {
   return (
-    <Elements stripe={stripePromise}>
+    <Elements stripe={getStripe()}>
       <CheckoutForm />
     </Elements>
   );
